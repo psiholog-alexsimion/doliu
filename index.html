@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Un pas inainte · Suport pentru doliu</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0e17; --bg2: #1a1828; --card: #221f35; --card2: #2a2742;
+  --cream: #f5f0e8; --muted: #a09bb8; --accent: #e8a87c; --accent2: #c97b5a;
+  --lavender: #9b8ec4; --sage: #7ab5a0; --rose: #d4748a; --gold: #d4a96a;
+  --text: #e8e4f0; --text-soft: #b8b2cc; --divider: rgba(155,142,196,0.15);
+  --radius: 18px; --shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Lato', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 15% 20%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 10%, rgba(255,255,255,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 30%, rgba(255,255,255,0.25) 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 15%, rgba(255,255,255,0.15) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 60%, rgba(255,255,255,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 55%, rgba(255,255,255,0.15) 0%, transparent 100%),
+    radial-gradient(1px 1px at 5%  80%, rgba(255,255,255,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 50% 85%, rgba(255,255,255,0.15) 0%, transparent 100%);
+}
+#app { position: relative; z-index: 1; max-width: 430px; margin: 0 auto; min-height: 100vh; }
+
+/* SCREENS */
+.screen { display: none; flex-direction: column; min-height: 100vh; padding: 24px 20px 40px; animation: fadeUp .5s ease both; }
+.screen.active { display: flex; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+/* TOP BAR */
+.top-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+.logo { font-family:'Playfair Display',serif; font-size:14px; color:var(--lavender); letter-spacing:.08em; opacity:.8; }
+.back-btn { background:none; border:none; color:var(--muted); font-size:22px; cursor:pointer; padding:4px 8px; border-radius:8px; }
+
+/* HERO */
+.hero { text-align:center; padding:20px 0 28px; }
+.candle { font-size:52px; display:block; margin-bottom:16px; animation:flicker 3s ease-in-out infinite; }
+@keyframes flicker { 0%,100%{transform:scale(1) rotate(-1deg);opacity:1;} 50%{transform:scale(1.05) rotate(1deg);opacity:.9;} }
+.hero h1 { font-family:'Playfair Display',serif; font-size:26px; font-weight:400; line-height:1.3; color:var(--cream); margin-bottom:14px; }
+.hero h1 em { font-style:italic; color:var(--accent); }
+.hero p { font-size:15px; line-height:1.7; color:var(--text-soft); max-width:340px; margin:0 auto; }
+
+/* CARDS */
+.card { background:var(--card); border-radius:var(--radius); padding:20px; margin-bottom:16px; border:1px solid var(--divider); box-shadow:var(--shadow); }
+.card-title { font-family:'Playfair Display',serif; font-size:16px; color:var(--accent); margin-bottom:8px; }
+.card p { font-size:14px; line-height:1.7; color:var(--text-soft); }
+
+/* BUTTONS */
+.btn-primary { display:block; width:100%; padding:16px; background:linear-gradient(135deg,var(--lavender),#7b6faa); color:white; border:none; border-radius:var(--radius); font-size:16px; font-family:'Lato',sans-serif; font-weight:700; cursor:pointer; letter-spacing:.04em; box-shadow:0 4px 20px rgba(155,142,196,.3); transition:transform .15s; }
+.btn-primary:active { transform:scale(.97); }
+.btn-secondary { display:block; width:100%; padding:14px; background:transparent; color:var(--lavender); border:1px solid rgba(155,142,196,.3); border-radius:var(--radius); font-size:15px; font-family:'Lato',sans-serif; cursor:pointer; margin-top:12px; transition:background .2s; }
+.btn-secondary:active { background:var(--card2); }
+
+/* QUIZ */
+.q-counter { font-size:12px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px; }
+.q-text { font-family:'Playfair Display',serif; font-size:20px; line-height:1.4; color:var(--cream); margin-bottom:28px; }
+.options-list { display:flex; flex-direction:column; gap:12px; }
+.option-btn { background:var(--card); border:1px solid var(--divider); border-radius:14px; padding:16px 18px; text-align:left; color:var(--text); font-size:14px; line-height:1.5; font-family:'Lato',sans-serif; cursor:pointer; transition:all .2s; }
+.option-btn.selected, .option-btn:active { background:rgba(155,142,196,.15); border-color:var(--lavender); color:var(--cream); }
+.opt-icon { display:inline-block; width:28px; height:28px; border-radius:50%; background:var(--card2); text-align:center; line-height:28px; font-size:13px; margin-right:10px; vertical-align:middle; font-weight:700; color:var(--lavender); }
+
+/* PROGRESS */
+.progress-bar { height:3px; background:var(--card2); border-radius:2px; margin-bottom:28px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(to right,var(--lavender),var(--accent)); border-radius:2px; transition:width .4s ease; }
+
+/* RESULT */
+.stage-badge { display:inline-block; padding:6px 18px; border-radius:20px; font-size:12px; letter-spacing:.1em; font-weight:700; text-transform:uppercase; margin-bottom:16px; }
+.stage-1 { background:rgba(122,181,160,.2); color:var(--sage); border:1px solid rgba(122,181,160,.3); }
+.stage-2 { background:rgba(212,116,138,.2); color:var(--rose); border:1px solid rgba(212,116,138,.3); }
+.stage-3 { background:rgba(212,169,106,.2); color:var(--gold); border:1px solid rgba(212,169,106,.3); }
+.stage-4 { background:rgba(155,142,196,.2); color:var(--lavender); border:1px solid rgba(155,142,196,.3); }
+.stage-5 { background:rgba(232,168,124,.2); color:var(--accent); border:1px solid rgba(232,168,124,.3); }
+.result-title { font-family:'Playfair Display',serif; font-size:22px; font-weight:600; color:var(--cream); margin-bottom:12px; line-height:1.3; }
+.result-desc { font-size:14px; line-height:1.8; color:var(--text-soft); margin-bottom:24px; }
+
+/* TECHNIQUES */
+.technique-card { background:var(--card); border-radius:var(--radius); border:1px solid var(--divider); margin-bottom:14px; overflow:hidden; }
+.tech-header { display:flex; align-items:center; padding:16px 18px; cursor:pointer; gap:14px; }
+.tech-icon { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.t-lavender { background:rgba(155,142,196,.2); }
+.t-sage { background:rgba(122,181,160,.2); }
+.t-rose { background:rgba(212,116,138,.2); }
+.t-gold { background:rgba(212,169,106,.2); }
+.t-accent { background:rgba(232,168,124,.2); }
+.tech-info { flex:1; }
+.tech-name { font-family:'Playfair Display',serif; font-size:15px; color:var(--cream); margin-bottom:3px; }
+.tech-tag { font-size:11px; color:var(--muted); letter-spacing:.07em; text-transform:uppercase; }
+.tech-arrow { color:var(--muted); font-size:20px; transition:transform .3s; }
+.technique-card.open .tech-arrow { transform:rotate(90deg); }
+.tech-body { display:none; padding:0 18px 20px; border-top:1px solid var(--divider); }
+.technique-card.open .tech-body { display:block; }
+.tech-body p { font-size:14px; line-height:1.8; color:var(--text-soft); margin-top:14px; margin-bottom:10px; }
+.tech-steps { list-style:none; counter-reset:steps; }
+.tech-steps li { counter-increment:steps; display:flex; gap:12px; margin-bottom:10px; font-size:13.5px; line-height:1.6; color:var(--text-soft); }
+.tech-steps li::before { content:counter(steps); min-width:22px; height:22px; border-radius:50%; background:var(--card2); color:var(--lavender); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; flex-shrink:0; }
+.tech-note { background:var(--card2); border-left:3px solid var(--lavender); border-radius:0 10px 10px 0; padding:12px 14px; margin-top:14px; font-size:13px; color:var(--text-soft); line-height:1.6; font-style:italic; }
+
+/* READING */
+.reading-card { background:var(--card); border-radius:var(--radius); padding:22px 20px; margin-bottom:14px; border:1px solid var(--divider); }
+.reading-card h3 { font-family:'Playfair Display',serif; font-size:17px; color:var(--cream); margin-bottom:10px; line-height:1.4; }
+.reading-card p { font-size:14px; line-height:1.85; color:var(--text-soft); }
+
+/* TABS */
+.tabs { display:flex; gap:8px; margin-bottom:24px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+.tabs::-webkit-scrollbar { display:none; }
+.tab-btn { white-space:nowrap; padding:8px 16px; border-radius:20px; border:1px solid var(--divider); background:transparent; color:var(--muted); font-size:13px; font-family:'Lato',sans-serif; cursor:pointer; transition:all .2s; }
+.tab-btn.active { background:rgba(155,142,196,.2); border-color:var(--lavender); color:var(--lavender); font-weight:700; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* BREATHING */
+.breath-circle { width:160px; height:160px; border-radius:50%; background:radial-gradient(circle,rgba(155,142,196,.3),rgba(155,142,196,.05)); border:2px solid rgba(155,142,196,.4); display:flex; align-items:center; justify-content:center; margin:24px auto; transition:all 4s ease; box-shadow:0 0 40px rgba(155,142,196,.15); }
+.breath-circle.expand { transform:scale(1.4); background:radial-gradient(circle,rgba(155,142,196,.5),rgba(155,142,196,.1)); box-shadow:0 0 60px rgba(155,142,196,.3); }
+.breath-text { font-family:'Playfair Display',serif; font-size:18px; color:var(--lavender); text-align:center; }
+.breath-instr { text-align:center; font-size:14px; color:var(--muted); margin-top:8px; min-height:22px; }
+.breath-timer { text-align:center; font-size:44px; color:var(--lavender); font-family:'Playfair Display',serif; margin:4px 0; min-height:56px; }
+
+/* JOURNAL */
+.journal-prompt { font-family:'Playfair Display',serif; font-size:16px; color:var(--cream); line-height:1.5; text-align:center; margin-bottom:14px; font-style:italic; }
+.journal-area { width:100%; min-height:140px; background:var(--card2); border:1px solid var(--divider); border-radius:14px; padding:14px; color:var(--text); font-family:'Lato',sans-serif; font-size:14px; line-height:1.7; resize:vertical; outline:none; transition:border-color .2s; }
+.journal-area:focus { border-color:var(--lavender); }
+.journal-area::placeholder { color:var(--muted); }
+
+/* AFFIRMATIONS */
+.affirm-card { background:linear-gradient(135deg,rgba(155,142,196,.15),rgba(122,181,160,.1)); border:1px solid rgba(155,142,196,.2); border-radius:var(--radius); padding:26px 22px; text-align:center; margin-bottom:14px; }
+.affirm-card p { font-family:'Playfair Display',serif; font-size:17px; line-height:1.6; color:var(--cream); font-style:italic; }
+
+/* HIGHLIGHT */
+.highlight-box { background:linear-gradient(135deg,rgba(212,169,106,.1),rgba(232,168,124,.08)); border:1px solid rgba(212,169,106,.2); border-radius:14px; padding:16px 18px; margin-bottom:16px; }
+.highlight-box p { font-size:14px; line-height:1.7; color:var(--text-soft); }
+
+/* CRISIS */
+.crisis-box { background:rgba(212,116,138,.1); border:1px solid rgba(212,116,138,.25); border-radius:14px; padding:16px 18px; margin-bottom:20px; }
+.crisis-box p { font-size:13px; line-height:1.7; color:#e8a0b0; }
+.crisis-box strong { color:var(--rose); }
+
+/* SECTION */
+.sec-title { font-family:'Playfair Display',serif; font-size:21px; color:var(--cream); margin-bottom:6px; }
+.sec-sub { font-size:13px; color:var(--muted); margin-bottom:22px; line-height:1.6; }
+
+/* BOTTOM NAV */
+.bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; background:rgba(15,14,23,.95); backdrop-filter:blur(12px); border-top:1px solid var(--divider); display:flex; justify-content:space-around; padding:10px 0 16px; z-index:100; }
+.nav-item { display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; color:var(--muted); font-size:10px; font-family:'Lato',sans-serif; letter-spacing:.05em; cursor:pointer; transition:color .2s; padding:4px 10px; }
+.nav-item.active { color:var(--lavender); }
+.nav-item .nav-ico { font-size:20px; }
+.page-pad { padding-bottom:84px; }
+.wave { text-align:center; color:var(--muted); font-size:16px; margin:8px 0; opacity:.4; letter-spacing:6px; }
+.fade-in { animation:fadeUp .4s ease both; }
+.tag-rec { color:var(--lavender); font-size:10px; margin-left:4px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SCREEN: WELCOME -->
+<div class="screen active" id="screen-welcome">
+  <div class="hero" style="padding-top:36px;">
+    <span class="candle">🕯️</span>
+    <h1>Esti in siguranta<br>aici, <em>in acest moment</em></h1>
+    <p style="margin-top:14px;">Aceasta aplicatie a fost creata cu grija pentru tine — nu ca sa te vindeci repede, ci sa ai un loc bland unde sa respiri si sa intelegi ce simti.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">💙 Inainte de a incepe</div>
+    <p>Durerea pierderii unui tata este una dintre cele mai profunde dureri umane. Nu exista un mod corect de a o trai. Tot ce simti este valid.</p>
+  </div>
+  <div class="crisis-box">
+    <p><strong>Daca acum ai ganduri de a-ti face rau</strong>, te rog suna la <strong>0800 801 200</strong> (Linia de criza, gratuit, 24/7) sau mergi la cel mai apropiat spital.</p>
+  </div>
+  <button class="btn-primary" id="btn-start-quiz">Incepe evaluarea doliului →</button>
+  <button class="btn-secondary" id="btn-skip-quiz">Mergi direct la materiale</button>
+</div>
+
+<!-- SCREEN: QUIZ -->
+<div class="screen" id="screen-quiz">
+  <div class="top-bar">
+    <span class="logo">✦ Evaluare</span>
+    <button class="back-btn" id="btn-back-quiz">←</button>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="quiz-progress" style="width:0%"></div></div>
+  <div id="quiz-container"></div>
+</div>
+
+<!-- SCREEN: RESULT -->
+<div class="screen" id="screen-result">
+  <div class="top-bar"><span class="logo">✦ Rezultat</span></div>
+  <div id="result-container"></div>
+  <button class="btn-primary" id="btn-go-main" style="margin-top:8px;">Mergi la tehnici si materiale →</button>
+</div>
+
+<!-- SCREEN: MAIN -->
+<div class="screen page-pad" id="screen-main">
+  <div class="top-bar" style="margin-bottom:16px;">
+    <span class="logo">✦ Un pas inainte</span>
+    <div style="width:32px;"></div>
+  </div>
+  <div class="tabs" id="main-tabs">
+    <button class="tab-btn active" data-tab="tab-tehnici">Tehnici</button>
+    <button class="tab-btn" data-tab="tab-lectii">Intelegere</button>
+    <button class="tab-btn" data-tab="tab-exercitii">Exercitii</button>
+    <button class="tab-btn" data-tab="tab-scriere">Scriere</button>
+    <button class="tab-btn" data-tab="tab-afirmatii">Afirmatii</button>
+  </div>
+
+  <!-- TAB: TEHNICI -->
+  <div class="tab-content active" id="tab-tehnici">
+    <p class="sec-title">Tehnici pentru doliu</p>
+    <p class="sec-sub" id="tech-subtitle">Selectate pentru stadiul tau:</p>
+    <div id="techniques-list"></div>
+  </div>
+
+  <!-- TAB: LECTII -->
+  <div class="tab-content" id="tab-lectii">
+    <p class="sec-title">Despre pierdere</p>
+    <p class="sec-sub">Cunoasterea aduce claritate. Durerea nu este o boala — este dragoste care nu mai are unde sa mearga.</p>
+    <div class="reading-card">
+      <h3>Cele 5 stadii ale doliului (Kubler-Ross)</h3>
+      <p>Negare, Furie, Negociere, Depresie si Acceptare nu sunt etape liniare. Le poti trai simultan sau te poti intoarce la una de care credeai ca ai trecut. Toate sunt normale. Scopul nu este sa le termini — ci sa le intelegi.</p>
+    </div>
+    <div class="reading-card">
+      <h3>Modelul celor doua procese (Stroebe &amp; Schut)</h3>
+      <p>Doliul sanatos oscileaza intre doua stari: orientarea spre pierdere (tristete, plans, amintiri) si orientarea spre restaurare (viata de zi cu zi, noi roluri, adaptare). Nu trebuie sa fii puternica mereu — nici sa fii trista mereu. Alternarea este vindecatoare.</p>
+    </div>
+    <div class="reading-card">
+      <h3>De ce durerea se simte in corp</h3>
+      <p>Greutate in piept. Oboseala profunda. Greu de respirat. Pierderea poftei de mancare. Sistemul nervos reactioneaza la pierdere ca la un pericol real. Nu esti slaba — corpul tau proceseaza ceva enorm.</p>
+    </div>
+    <div class="reading-card">
+      <h3>Izolarea — semnalul ca esti coplesita</h3>
+      <p>Cand o persoana in doliu nu mai poate vorbi, adesea este pentru ca durerea este prea mare pentru a fi pusa in cuvinte. Izolarea nu inseamna ca nu ii pasa de ceilalti — inseamna ca toate resursele sunt consumate in interior.</p>
+      <div class="tech-note" style="margin-top:14px;">Nu trebuie sa explici nimanui ce simti. E suficient ca exista cineva langa tine — chiar si in tacere.</div>
+    </div>
+    <div class="reading-card">
+      <h3>Acceptarea nu inseamna uitare</h3>
+      <p>Acceptarea nu inseamna ca este in regula ca a plecat. Inseamna ca poti continua sa traiesti, purtand cu tine dragostea fata de el. El ramane parte din tine — in valorile tale, in amintiri, in modul in care privesti lumea.</p>
+    </div>
+    <div class="reading-card">
+      <h3>Cand inchidem usile fata de toti</h3>
+      <p>Psihologii numesc asta doliu inhibat sau retras. Durerea nu dispare — se depune in corp, in oboseala cronica, in senzatia de gol. Uneori, un singur pas mic — o pagina scrisa, o respiratie constienta — poate deschide o fereastra mica.</p>
+      <div class="tech-note" style="margin-top:14px;">Esti curajoasa ca esti aici, chiar si acum.</div>
+    </div>
+  </div>
+
+  <!-- TAB: EXERCITII -->
+  <div class="tab-content" id="tab-exercitii">
+    <p class="sec-title">Exercitii ghidate</p>
+    <p class="sec-sub">Fa-le in ritmul tau. Opreste-te cand ai nevoie.</p>
+    <div class="card">
+      <div class="card-title">🫁 Respiratie 4-7-8</div>
+      <p style="margin-bottom:16px;">Calmeaza sistemul nervos in cateva minute. Folositoare in momente de coplesire.</p>
+      <div class="breath-circle" id="breath-circle">
+        <div class="breath-text" id="breath-label">Pregatire</div>
+      </div>
+      <div class="breath-timer" id="breath-timer"></div>
+      <div class="breath-instr" id="breath-instr">Apasa Start cand esti gata</div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button class="btn-primary" id="breath-btn" style="flex:1;">▶ Start</button>
+        <button class="btn-secondary" id="breath-stop-btn" style="width:auto;padding:14px 18px;margin-top:0;">■ Stop</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌿 Tehnica 5-4-3-2-1 (Grounding)</div>
+      <p>Cand esti detasata de prezent sau coplesita, aceasta tehnica te aduce inapoi in corp.</p>
+      <ul class="tech-steps" style="margin-top:16px;">
+        <li>Numeste <strong style="color:var(--accent)">5 lucruri</strong> pe care le <em>vezi</em> acum in jurul tau</li>
+        <li>Numeste <strong style="color:var(--accent)">4 lucruri</strong> pe care le poti <em>atinge</em> (simte-le cu mainile)</li>
+        <li>Numeste <strong style="color:var(--accent)">3 lucruri</strong> pe care le <em>auzi</em> in acest moment</li>
+        <li>Numeste <strong style="color:var(--accent)">2 lucruri</strong> pe care le poti <em>mirosi</em></li>
+        <li>Numeste <strong style="color:var(--accent)">1 lucru</strong> pe care il poti <em>gusta</em></li>
+      </ul>
+      <div class="tech-note">Fa-o incet. Nu exista raspunsuri gresite. Scopul este sa fii prezenta, nu perfecta.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🧘 Body Scan scurt (5 min)</div>
+      <p style="margin-bottom:14px;">Scaneaza-ti corpul cu atentie blanda. Durerea emotionala traieste adesea in corp.</p>
+      <ol class="tech-steps">
+        <li>Intinde-te sau stai cu ochii inchisi. Respira de 3 ori adanc.</li>
+        <li>Aduce-ti atentia la talpi. Simti caldura? Tensiune? Doar observa, nu judeca.</li>
+        <li>Urca treptat: gambe, genunchi, coapse, abdomen, piept.</li>
+        <li>Opreste-te la piept. Simti greutate? Permite-ti sa o simti fara sa fugi de ea.</li>
+        <li>Continua: umeri, gat, fata, cap. Relaxeaza fiecare zona tensionata.</li>
+        <li>Termina cu 3 respiratii adanci si deschide ochii usor.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="card-title">🪑 Tehnica Scaunului Gol</div>
+      <p style="margin-bottom:14px;">O tehnica din terapia Gestalt — pentru a-i spune tatalui ce n-ai apucat sau ce mai vrei sa ii spui.</p>
+      <ol class="tech-steps">
+        <li>Pune un scaun gol in fata ta. Imagineaza-ti ca tatal tau sta acolo.</li>
+        <li>Spune-i ce simti — cu voce sau in gand. Nu te cenzura.</li>
+        <li>Poti spune: ce iti lipseste, ce regreti, ce vrei sa ii multumesti, ce il mai intrebi.</li>
+        <li>Daca vrei, muta-te pe scaunul lui si raspunde din perspectiva lui.</li>
+        <li>Termina spunand: Te iubesc si te port cu mine.</li>
+      </ol>
+      <div class="tech-note">E normal sa plangi. Plansul este procesare, nu slabiciune.</div>
+    </div>
+  </div>
+
+  <!-- TAB: SCRIERE -->
+  <div class="tab-content" id="tab-scriere">
+    <p class="sec-title">Jurnal ghidat</p>
+    <p class="sec-sub">Scrisul externalizeaza durerea. Nu trebuie sa fie perfect — nimeni nu citeste.</p>
+    <div id="journal-container"></div>
+    <div class="card">
+      <div class="card-title">✍️ Spatiu liber</div>
+      <p style="margin-bottom:14px;">Scrie orice — fara regula, fara structura.</p>
+      <textarea class="journal-area" placeholder="Scrie ce simti acum..."></textarea>
+    </div>
+  </div>
+
+  <!-- TAB: AFIRMATII -->
+  <div class="tab-content" id="tab-afirmatii">
+    <p class="sec-title">Afirmatii pentru doliu</p>
+    <p class="sec-sub">Nu sunt cuvinte magice. Sunt re-minders blande spre care poti sa-ti indrepti atentia.</p>
+    <div id="affirm-container"></div>
+    <div class="wave">· · ·</div>
+    <div class="reading-card">
+      <h3>Cum sa folosesti afirmatiile</h3>
+      <p>Citeste-le dimineata sau inainte de somn. Nu trebuie sa le crezi complet acum — e suficient sa le citesti. Repetarea lor creeaza, treptat, o noua perspectiva interna.</p>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottom-nav" style="display:none;">
+  <button class="nav-item active" data-tab="tab-tehnici" data-nav="true">
+    <span class="nav-ico">🌿</span><span>Tehnici</span>
+  </button>
+  <button class="nav-item" data-tab="tab-lectii" data-nav="true">
+    <span class="nav-ico">📖</span><span>Intelegere</span>
+  </button>
+  <button class="nav-item" data-tab="tab-exercitii" data-nav="true">
+    <span class="nav-ico">🧘</span><span>Exercitii</span>
+  </button>
+  <button class="nav-item" data-tab="tab-scriere" data-nav="true">
+    <span class="nav-ico">✍️</span><span>Scriere</span>
+  </button>
+  <button class="nav-item" data-tab="tab-afirmatii" data-nav="true">
+    <span class="nav-ico">💙</span><span>Afirmatii</span>
+  </button>
+</nav>
+
+
+<!-- FOOTER -->
+<div style="text-align:center; padding: 24px 20px 12px; font-size:12px; color:var(--muted); letter-spacing:0.05em;">
+  Creat de <a href="https://www.linkedin.com/in/simionalexandrumihail" target="_blank" rel="noopener" style="color:var(--lavender); text-decoration:none; border-bottom:1px solid rgba(155,142,196,0.3);">Alex Simion</a>
+</div>
+</div><!-- #app -->
+
+<script>
+// ===== DATA =====
+
+const QUESTIONS = [
+  {
+    q: "Cand te gandesti la pierderea tatalui tau, prima reactie este...",
+    opts: [
+      { text: "😶 Simt ca nu e real, parca e un vis", stage: 1 },
+      { text: "😤 Ma simt furioasa — pe el, pe soarta, pe toata lumea", stage: 2 },
+      { text: "💭 Ma gandesc mereu la ce as fi putut face diferit", stage: 3 },
+      { text: "😶‍🌫️ Simt un gol imens, nu am energie pentru nimic", stage: 4 },
+      { text: "😔 Il accept ca a plecat, dar ma doare in continuare", stage: 5 }
+    ]
+  },
+  {
+    q: "Cum te simti fata de viitor in acest moment?",
+    opts: [
+      { text: "🌫️ Nu imi pot imagina ca viata merge mai departe", stage: 1 },
+      { text: "😠 Nu imi pasa de viitor — mi se pare nedrept", stage: 2 },
+      { text: "🔄 Ma gandesc: daca as fi facut altfel, poate era diferit", stage: 3 },
+      { text: "🛌 Viitorul mi se pare gol. Nu am chef sa ma gandesc la el", stage: 4 },
+      { text: "🌱 Incerc sa imi gasesc un rost, desi e greu", stage: 5 }
+    ]
+  },
+  {
+    q: "Cum esti cu oamenii din jur?",
+    opts: [
+      { text: "🚪 M-am retras complet — nu am putere sa explic ce simt", stage: 1 },
+      { text: "💢 Ma irita toti — nu intelege nimeni ce simt", stage: 2 },
+      { text: "😶 Sunt acolo fizic, dar mintea mea umbla constant printre amintiri", stage: 3 },
+      { text: "😔 Ma simt singura chiar si cand sunt inconjurata de oameni", stage: 4 },
+      { text: "🤝 Unii oameni ma ajuta, desi e greu sa vorbesc despre el", stage: 5 }
+    ]
+  },
+  {
+    q: "Cum dormi si mananci in ultima perioada?",
+    opts: [
+      { text: "😴 Dorm mult sau deloc — corpul meu nu mai are ritm", stage: 4 },
+      { text: "🔥 Am energie nervoasa — ma agit, nu pot sta locului", stage: 2 },
+      { text: "🌙 Noaptea ma trezesc cu ganduri despre el", stage: 3 },
+      { text: "🥀 Nu am pofta de nimic — totul pare fara sens", stage: 4 },
+      { text: "🌿 Incerc sa ma ingrijesc, chiar daca e greu", stage: 5 }
+    ]
+  },
+  {
+    q: "Cand ii simti cel mai mult lipsa?",
+    opts: [
+      { text: "⏰ Mereu — parca nu pot accepta ca nu mai e", stage: 1 },
+      { text: "📞 Cand vreau sa il sun si imi amintesc ca nu mai pot", stage: 3 },
+      { text: "🎉 La momente importante — cand as vrea sa ii spun ceva", stage: 5 },
+      { text: "🌅 Dimineata — ziua pare fara rost fara el", stage: 4 },
+      { text: "💔 Permanent — e o durere surda, mereu prezenta", stage: 4 }
+    ]
+  },
+  {
+    q: "Cand cineva mentioneaza tatal tau in conversatie...",
+    opts: [
+      { text: "😶 Inghet — nu pot vorbi despre el", stage: 1 },
+      { text: "😤 Ma enervez — nimeni nu intelege ce pierdere a fost", stage: 2 },
+      { text: "😢 Imi vine sa plang, dar ma retin", stage: 3 },
+      { text: "🫂 Ma simt recunoscatoare ca cineva il aminteste", stage: 5 },
+      { text: "🌊 Ma coplesesc emotiile si prefer sa schimb subiectul", stage: 4 }
+    ]
+  }
+];
+
+const STAGES = {
+  1: {
+    name: "Negare / Soc", badge: "stage-1", emoji: "🌫️",
+    title: "Esti in stadiul de negare si soc",
+    desc: "Este un mecanism de protectie al mintii. Realitatea este prea mare pentru a fi procesata dintr-o data si psihicul tau iti acorda timp. Nu te forta sa accepti acum — lasa realitatea sa vina in ritmul ei. Cel mai important acum: stabilitate, siguranta, respiratie.",
+    techniques: ["respiratie", "grounding", "scrisoare", "prezenta", "ritual"]
+  },
+  2: {
+    name: "Furie", badge: "stage-2", emoji: "🔥",
+    title: "Esti in stadiul de furie",
+    desc: "Furia este dragoste care nu are unde sa mearga. Este una dintre cele mai normale si sanatoase reactii la pierdere — chiar daca se simte distructiva. Nu trebuie sa o suprimi. Trebuie sa o exprimi in siguranta.",
+    techniques: ["furie", "scrisoare", "scaun-gol", "corp", "respiratie"]
+  },
+  3: {
+    name: "Negociere / Vinovatie", badge: "stage-3", emoji: "💭",
+    title: "Esti in stadiul de negociere",
+    desc: "Mintea cauta control acolo unde nu exista — prin ganduri ca 'daca...' sau 'ar fi trebuit sa...'. Aceste ganduri sunt normale, dar nu reflecta adevarul. Nu esti responsabila pentru ceea ce nu puteai controla.",
+    techniques: ["scrisoare", "scaun-gol", "ganduri", "iertare", "corp"]
+  },
+  4: {
+    name: "Depresie / Retragere", badge: "stage-4", emoji: "🌑",
+    title: "Esti in stadiul de depresie si retragere",
+    desc: "Aceasta este cea mai adanca si mai solitara parte a doliului. Energia este epuizata. Singuratatea este coplesitoare. Nu este slabiciune — este procesare profunda. Ai nevoie de blandete fata de tine si de pasi mici, unul cate unul.",
+    techniques: ["respiratie", "corp", "grounding", "scrisoare", "ritual"]
+  },
+  5: {
+    name: "Acceptare", badge: "stage-5", emoji: "🌱",
+    title: "Esti aproape de acceptare",
+    desc: "Acceptarea nu inseamna ca e bine ca a plecat. Inseamna ca poti trai cu aceasta realitate, purtand dragostea fata de el. Continui sa il iubesti — diferit, dar mereu. Acum ai nevoie de integrare si de a construi o noua relatie cu amintirea lui.",
+    techniques: ["scaun-gol", "legatura", "ritual", "sens", "recunostinta"]
+  }
+};
+
+const TECHNIQUES = {
+  "respiratie": {
+    name: "Respiratia 4-7-8", tag: "Reglare nervoasa", icon: "🫁", color: "t-lavender",
+    desc: "Calmeaza rapid sistemul nervos. Utila in momente de coplesire, anxietate sau nopti grele.",
+    steps: [
+      "Inspira lent pe nas, numarand pana la 4",
+      "Tine respiratia, numarand pana la 7",
+      "Expira complet pe gura, numarand pana la 8",
+      "Repeta de 4 ori. Poti face asta in orice moment."
+    ],
+    note: "Daca te simti ametita, respira normal cateva secunde si incearca din nou mai lent."
+  },
+  "grounding": {
+    name: "Ancorare 5-4-3-2-1", tag: "Prezenta in corp", icon: "🌿", color: "t-sage",
+    desc: "Cand te simti detasata, pierduta sau coplesita, aceasta tehnica te aduce inapoi in prezent.",
+    steps: [
+      "Numeste 5 lucruri pe care le VEZI in jur",
+      "Atinge 4 suprafete diferite si simte textura lor",
+      "Asculta si identifica 3 sunete",
+      "Identifica 2 mirosuri (orice)",
+      "Identifica 1 gust in gura"
+    ],
+    note: "Nu exista raspunsuri gresite. Procesul conteaza, nu rezultatul."
+  },
+  "scrisoare": {
+    name: "Scrisoarea nevazuta", tag: "Scriere terapeutica", icon: "✉️", color: "t-gold",
+    desc: "Scrie o scrisoare tatalui tau pe care nu trebuie sa o trimiti nimanui. Spune tot ce ai nevoie sa spui.",
+    steps: [
+      "Gaseste un loc linistit cu hartie si pix (sau tab-ul Scriere)",
+      "Incepe cu: Tata, sau cum ii spuneai",
+      "Scrie ce iti lipseste cel mai mult",
+      "Scrie ce ai vrea sa il mai intrebi",
+      "Scrie ce vrei sa ii multumesti",
+      "Termina cu ce simti acum, in acest moment",
+      "Poti arde sau pastra scrisoarea — decizia iti apartine"
+    ],
+    note: "Nu te cenzura. Ortografia nu conteaza. Autenticitatea da."
+  },
+  "scaun-gol": {
+    name: "Tehnica Scaunului Gol", tag: "Dialog interior", icon: "🪑", color: "t-accent",
+    desc: "O tehnica din terapia Gestalt pentru a-i spune tatalui ce simti — si pentru a auzi ce ti-ar raspunde.",
+    steps: [
+      "Pune un scaun in fata ta. Imagineaza ca el sta acolo.",
+      "Vorbeste-i — cu voce sau in gand. Spune ce simti.",
+      "Poti exprima: tristetea, furia, recunostinta, regretele, dragostea.",
+      "Daca vrei, muta-te pe scaunul lui si raspunde din perspectiva lui.",
+      "Termina spunand ceva de ramas bun pentru astazi."
+    ],
+    note: "E normal sa plangi. Plansul este doliu activ — procesare, nu slabiciune."
+  },
+  "furie": {
+    name: "Furia in siguranta", tag: "Descarcare emotionala", icon: "🔥", color: "t-rose",
+    desc: "Furia neexprimata se transforma in depresie sau dureri fizice. Aceste metode o elibereaza fara a rani pe nimeni.",
+    steps: [
+      "Scrie rapid, fara cenzura, tot ce te enerveaza — pe o coala pe care o vei distruge",
+      "Alternativa fizica: loveste perne, inoata, alearga sau danseaza singura",
+      "Striga intr-o masina sau perna — elibereaza presiunea",
+      "Rupe hartie sau ziare — efect catartic",
+      "Plangi daca vine — plansul si furia sunt adesea frati"
+    ],
+    note: "Furia fata de el nu inseamna ca nu il iubesti. Inseamna ca relatia a fost reala si profunda."
+  },
+  "corp": {
+    name: "Body Scan — Scanarea corpului", tag: "Constiinta somatica", icon: "🧘", color: "t-lavender",
+    desc: "Durerea emotionala traieste in corp. Aceasta practica te ajuta sa o identifici si sa relaxezi zonele tensionate.",
+    steps: [
+      "Intinde-te confortabil. Respira de 3 ori adanc.",
+      "Adu-ti atentia la talpi si urca treptat prin corp",
+      "Observa unde simti tensiune, greutate sau disconfort",
+      "Nu forta niciun sentiment — doar observa cu curiozitate",
+      "La piept, permite-ti sa simti ce este acolo fara sa il judeci",
+      "Termina cu 3 respiratii si o miscare lenta de trezire"
+    ],
+    note: "Poti face asta dimineata sau inainte de somn. 10 minute schimba mult."
+  },
+  "ganduri": {
+    name: "Jurnal de ganduri (CBT)", tag: "Restructurare cognitiva", icon: "🧠", color: "t-sage",
+    desc: "Gandurile ca 'ar fi trebuit' sau 'e vina mea' nu reflecta realitatea — sunt distorsiuni ale durerii.",
+    steps: [
+      "Scrie gandul exact cum apare: 'Ar fi trebuit sa il sun mai des.'",
+      "Intreaba-te: Este 100% adevarat? Ce dovezi am?",
+      "Scrie contra-dovezile: L-am sunat. L-am iubit. Am fost acolo.",
+      "Rescrie gandul mai echilibrat: 'Mi-as fi dorit mai mult timp si l-am iubit cu ce am avut.'",
+      "Citeste noua varianta cu voce tare de 3 ori"
+    ],
+    note: "Nu iti cere sa nu simti vinovatie. Iti cere sa nu o lasi sa minta in locul tau."
+  },
+  "iertare": {
+    name: "Scrisoarea de iertare", tag: "Iertare si eliberare", icon: "🕊️", color: "t-gold",
+    desc: "Iertarea fata de sine nu inseamna ca e bine ce s-a intamplat. Inseamna ca alegi sa nu mai porti povara.",
+    steps: [
+      "Scrie ce te doare sau ce regreti — fara cenzura",
+      "Scrie o propozitie de recunoastere: 'Am facut ce am putut cu ce stiam.'",
+      "Scrie ce ti-ar spune el, daca ar sti ca tu te chinui cu asta",
+      "Termina cu: 'Imi dau voie sa fiu omeneasca.'"
+    ],
+    note: "Iertarea de sine este adesea mai grea decat iertarea altora. Si mai necesara."
+  },
+  "ritual": {
+    name: "Ritual de comemorare", tag: "Legatura continua", icon: "🕯️", color: "t-lavender",
+    desc: "Ritualurile creeaza un spatiu sigur pentru a-l simti prezent fara a fi coplesita de absenta lui.",
+    steps: [
+      "Alege un moment al zilei sau al saptamanii — momentul lui",
+      "Aprinde o lumanare, pune o fotografie sau un obiect al lui",
+      "Stai cateva minute in tacere sau vorbeste-i",
+      "Poti asculta o melodie pe care o iubea, prepara ceva ce ii placea",
+      "Termina ritualul cu o respiratie si un 'te iubesc'"
+    ],
+    note: "Relatia cu el nu s-a terminat — s-a transformat. Ritualul o onoreaza."
+  },
+  "legatura": {
+    name: "Legatura continua", tag: "Integrare", icon: "🌸", color: "t-rose",
+    desc: "Psihologia moderna a doliului recunoaste ca nu e nevoie sa 'dai drumul' — ci sa il integrezi in cine esti.",
+    steps: [
+      "Scrie 5 valori pe care le-ai mostenit de la el",
+      "Scrie 3 obiceiuri sau expresii care te duc cu gandul la el",
+      "Gandeste-te: cum l-ai onora cel mai bine cu felul in care traiesti?",
+      "Scrie o propozitie: 'Duc cu mine de la tine...'"
+    ],
+    note: "El a contribuit la cine esti tu. Aceasta nu se sterge."
+  },
+  "sens": {
+    name: "Gasirea sensului", tag: "Crestere post-traumatica", icon: "⭐", color: "t-gold",
+    desc: "Nu inseamna ca pierderea a valorat ceva — ci ca din ea poti extrage ceva care da directie.",
+    steps: [
+      "Scrie: Ce mi-a aratat aceasta pierdere despre ce este cu adevarat important?",
+      "Scrie: Ce as face diferit de acum inainte?",
+      "Scrie: Cum pot onora memoria lui prin cum traiesc?",
+      "Scrie: Ce calitate in mine s-a intarit prin aceasta durere?"
+    ],
+    note: "Nu trebuie sa ai raspunsuri acum. Intrebarile in sine sunt deja vindecare."
+  },
+  "recunostinta": {
+    name: "Jurnal de recunostinta pentru el", tag: "Integrare si multumire", icon: "💛", color: "t-sage",
+    desc: "Recunostinta pentru prezenta lui aduce durerea intr-un cadru mai bland.",
+    steps: [
+      "Scrie 10 lucruri pentru care ii esti recunoscatoare",
+      "Include lucruri mici: un miros, o expresie, o lectie de viata",
+      "Scrie o amintire preferata cu el",
+      "Termina cu: 'Multumesc ca ai existat in viata mea.'"
+    ],
+    note: "Recunostinta nu anuleaza durerea — o imbogateste cu dragoste."
+  },
+  "prezenta": {
+    name: "Tehnica unui singur minut", tag: "Micro-prezenta", icon: "⏱️", color: "t-accent",
+    desc: "Cand totul pare prea mare, un singur minut de prezenta e suficient.",
+    steps: [
+      "Seteaza un timer pe 60 de secunde",
+      "Pune mainile pe masa sau in poala — simte suprafata",
+      "Priveste un punct fix si respira natural",
+      "Daca un gand vine, spune-i: 'Stiu, revin la asta mai tarziu'",
+      "La final, fa o miscare cu mainile si spune: 'Sunt aici'"
+    ],
+    note: "Un minut. Poti face asta oriunde."
+  }
+};
+
+const JOURNAL_PROMPTS = [
+  {
+    prompt: "Ce mi-a lasat mostenire tatal meu — nu material, ci in suflet?",
+    placeholder: "Valorile lui, felul lui de a fi, o lectie, un obicei..."
+  },
+  {
+    prompt: "Daca as putea sa ii spun un singur lucru acum, ce ar fi?",
+    placeholder: "Nu cenzura nimic. E un spatiu sigur."
+  },
+  {
+    prompt: "Ce anume imi lipseste cel mai mult in viata de zi cu zi?",
+    placeholder: "Vocea lui, prezenta lui la masa, un sfat, o imbratisare..."
+  },
+  {
+    prompt: "Exista un lucru care ma face sa ma simt mai aproape de el.",
+    placeholder: "Un obiect, un loc, o melodie, o mancare, o amintire..."
+  },
+  {
+    prompt: "Ce mi-as fi dorit sa fi spus cand mai aveam timp?",
+    placeholder: "Scrie fara judecata. Esti omeneasca."
+  }
+];
+
+const AFFIRMATIONS = [
+  "Iubirea pe care i-am purtat-o nu a murit odata cu el. Ea traieste in mine.",
+  "Nu sunt singura in aceasta durere. Milioane de oameni au trecut prin aceasta noapte si au vazut zorii.",
+  "Nu trebuie sa fiu bine acum. Pot fi exact cum sunt.",
+  "El a fost mandru de mine. Chiar daca nu a spus-o intotdeauna.",
+  "Durerea aceasta este masura iubirii pe care o purtam unul fata de altul.",
+  "Pot purta durerea si tot sa traiesc. Sunt mai puternica decat cred.",
+  "Nu trebuie sa uit pentru a merge mai departe. Il port cu mine oriunde merg.",
+  "Un pas. Asta e tot ce trebuie azi. Un singur pas.",
+  "Este in regula sa plang. Lacrimile sunt dragoste care nu poate iesi altfel.",
+  "Fiecare zi pe care o trec este o dovada a fortei mele — chiar si cand nu o simt.",
+  "Am dreptul sa ma bucur din nou, fara sa ma simt vinovata.",
+  "El ar vrea sa traiesc — nu sa supravietuiesc, ci sa traiesc cu adevarat."
+];
+
+// ===== STATE =====
+let qIndex = 0;
+let scores = [0, 0, 0, 0, 0];
+let dominantStage = 4;
+let breathRunning = false;
+let breathPhaseIdx = 0;
+let breathCountdown = 0;
+let breathCycles = 0;
+let breathInterval = null;
+
+const BREATH_PHASES = [
+  { label: "Inspira", instr: "Inspira lent pe nas...", secs: 4, expand: true },
+  { label: "Tine", instr: "Tine respiratia...", secs: 7, expand: true },
+  { label: "Expira", instr: "Expira lent pe gura...", secs: 8, expand: false }
+];
+
+// ===== HELPERS =====
+function $(id) { return document.getElementById(id); }
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(function(s) { s.classList.remove("active"); });
+  $(id).classList.add("active");
+  $("bottom-nav").style.display = (id === "screen-main") ? "flex" : "none";
+  window.scrollTo(0, 0);
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-content").forEach(function(t) { t.classList.remove("active"); });
+  $(tabId).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(function(b) {
+    b.classList.toggle("active", b.dataset.tab === tabId);
+  });
+  document.querySelectorAll(".nav-item").forEach(function(n) {
+    n.classList.toggle("active", n.dataset.tab === tabId);
+  });
+  window.scrollTo(0, 0);
+}
+
+// ===== QUIZ =====
+function renderQuestion() {
+  var q = QUESTIONS[qIndex];
+  var pct = (qIndex / QUESTIONS.length) * 100;
+  $("quiz-progress").style.width = pct + "%";
+  var letters = ["A","B","C","D","E"];
+  var html = '<div class="q-counter">Intrebarea ' + (qIndex + 1) + ' din ' + QUESTIONS.length + '</div>';
+  html += '<div class="q-text">' + q.q + '</div>';
+  html += '<div class="options-list">';
+  q.opts.forEach(function(opt, i) {
+    html += '<button class="option-btn" data-stage="' + opt.stage + '">';
+    html += '<span class="opt-icon">' + letters[i] + '</span> ' + opt.text + '</button>';
+  });
+  html += '</div>';
+  $("quiz-container").innerHTML = html;
+  document.querySelectorAll(".option-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".option-btn").forEach(function(b) { b.classList.remove("selected"); });
+      btn.classList.add("selected");
+      scores[parseInt(btn.dataset.stage) - 1]++;
+      setTimeout(function() {
+        qIndex++;
+        if (qIndex < QUESTIONS.length) { renderQuestion(); } else { showResult(); }
+      }, 380);
+    });
+  });
+}
+
+function showResult() {
+  var maxScore = Math.max.apply(null, scores);
+  dominantStage = scores.indexOf(maxScore) + 1;
+  var s = STAGES[dominantStage];
+  var html = '<div class="fade-in">';
+  html += '<div style="text-align:center;padding:20px 0;">';
+  html += '<span style="font-size:52px;">' + s.emoji + '</span>';
+  html += '<div style="margin-top:12px;"><span class="stage-badge ' + s.badge + '">' + s.name + '</span></div>';
+  html += '<h2 class="result-title" style="margin-top:16px;">' + s.title + '</h2>';
+  html += '<p class="result-desc">' + s.desc + '</p></div>';
+  html += '<div class="highlight-box"><p>📋 Am selectat pentru tine <strong style="color:var(--accent)">' + s.techniques.length + ' tehnici</strong> potrivite stadiului tau. Le vei gasi in sectiunea Tehnici.</p></div>';
+  html += '<div class="card"><div class="card-title">💙 Un cuvant de la noi</div><p>Indiferent de stadiu, esti curajoasa ca esti aici. Nu exista stadiu gresit — fiecare este o parte normala a unui drum imens.</p></div>';
+  html += '</div>';
+  $("result-container").innerHTML = html;
+  showScreen("screen-result");
+}
+
+// ===== BUILD TECHNIQUES =====
+function buildTechniques(stage) {
+  var s = STAGES[stage];
+  $("tech-subtitle").textContent = "Recomandat pentru stadiul: " + s.name;
+  var priority = s.techniques;
+  var rest = Object.keys(TECHNIQUES).filter(function(k) { return priority.indexOf(k) === -1; });
+  var ordered = priority.concat(rest);
+  var html = "";
+  ordered.forEach(function(key, i) {
+    var t = TECHNIQUES[key];
+    var isPrio = i < priority.length;
+    var recTag = isPrio ? ' <span class="tag-rec">★ recomandat</span>' : "";
+    html += '<div class="technique-card" id="tc-' + key + '">';
+    html += '<div class="tech-header" data-key="' + key + '">';
+    html += '<div class="tech-icon ' + t.color + '">' + t.icon + '</div>';
+    html += '<div class="tech-info"><div class="tech-name">' + t.name + recTag + '</div>';
+    html += '<div class="tech-tag">' + t.tag + '</div></div>';
+    html += '<div class="tech-arrow">&#x203A;</div></div>';
+    html += '<div class="tech-body"><p>' + t.desc + '</p>';
+    html += '<ol class="tech-steps">';
+    t.steps.forEach(function(step) { html += "<li>" + step + "</li>"; });
+    html += '</ol><div class="tech-note">' + t.note + '</div></div></div>';
+  });
+  $("techniques-list").innerHTML = html;
+  document.querySelectorAll(".tech-header").forEach(function(header) {
+    header.addEventListener("click", function() {
+      $("tc-" + header.dataset.key).classList.toggle("open");
+    });
+  });
+}
+
+// ===== BUILD JOURNAL =====
+function buildJournal() {
+  var html = "";
+  JOURNAL_PROMPTS.forEach(function(p) {
+    html += '<div class="card" style="margin-bottom:14px;">';
+    html += '<div class="journal-prompt">' + p.prompt + '</div>';
+    html += '<textarea class="journal-area" placeholder="' + p.placeholder + '"></textarea></div>';
+  });
+  $("journal-container").innerHTML = html;
+}
+
+// ===== BUILD AFFIRMATIONS =====
+function buildAffirmations() {
+  var html = "";
+  AFFIRMATIONS.forEach(function(a) {
+    html += '<div class="affirm-card"><p>' + a + '</p></div>';
+  });
+  $("affirm-container").innerHTML = html;
+}
+
+// ===== BREATHING =====
+function startBreathing() {
+  if (breathRunning) return;
+  breathRunning = true;
+  breathPhaseIdx = 0;
+  breathCycles = 0;
+  $("breath-btn").textContent = "▶ In desfasurare...";
+  $("breath-btn").disabled = true;
+  runBreathPhase();
+}
+
+function runBreathPhase() {
+  if (!breathRunning) return;
+  var phase = BREATH_PHASES[breathPhaseIdx];
+  breathCountdown = phase.secs;
+  $("breath-label").textContent = phase.label;
+  $("breath-instr").textContent = phase.instr;
+  $("breath-circle").className = "breath-circle" + (phase.expand ? " expand" : "");
+  clearInterval(breathInterval);
+  breathInterval = setInterval(function() {
+    if (!breathRunning) { clearInterval(breathInterval); return; }
+    $("breath-timer").textContent = breathCountdown;
+    breathCountdown--;
+    if (breathCountdown < 0) {
+      clearInterval(breathInterval);
+      breathPhaseIdx = (breathPhaseIdx + 1) % 3;
+      if (breathPhaseIdx === 0) breathCycles++;
+      if (breathCycles >= 4) {
+        stopBreathing();
+        $("breath-label").textContent = "✓ Gata";
+        $("breath-instr").textContent = "Ai completat 4 cicluri. Bravo!";
+      } else {
+        setTimeout(runBreathPhase, 250);
+      }
+    }
+  }, 1000);
+}
+
+function stopBreathing() {
+  breathRunning = false;
+  clearInterval(breathInterval);
+  $("breath-circle").className = "breath-circle";
+  $("breath-label").textContent = "Pregatire";
+  $("breath-instr").textContent = "Apasa Start cand esti pregatita";
+  $("breath-timer").textContent = "";
+  $("breath-btn").textContent = "▶ Start";
+  $("breath-btn").disabled = false;
+}
+
+function showMain() {
+  buildTechniques(dominantStage);
+  buildJournal();
+  buildAffirmations();
+  showScreen("screen-main");
+}
+
+// ===== INIT =====
+document.addEventListener("DOMContentLoaded", function() {
+  $("btn-start-quiz").addEventListener("click", function() {
+    qIndex = 0; scores = [0,0,0,0,0];
+    renderQuestion(); showScreen("screen-quiz");
+  });
+  $("btn-skip-quiz").addEventListener("click", showMain);
+  $("btn-back-quiz").addEventListener("click", function() { showScreen("screen-welcome"); });
+  $("btn-go-main").addEventListener("click", showMain);
+  document.querySelectorAll("#main-tabs .tab-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchTab(btn.dataset.tab); });
+  });
+  document.querySelectorAll(".nav-item").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchTab(btn.dataset.tab); });
+  });
+  $("breath-btn").addEventListener("click", startBreathing);
+  $("breath-stop-btn").addEventListener("click", stopBreathing);
+  buildTechniques(4);
+  buildJournal();
+  buildAffirmations();
+});
+</script>
+</body>
+</html>
